@@ -6,6 +6,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Read--Only-336791?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-Query%20Cache-DC382D?logo=redis&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-55%20Passing-22c55e)
+![License](https://img.shields.io/badge/License-MIT-blue)
 
 **Copiloto Executivo Bilíngue (PT / EN)** que transforma perguntas de negócio em linguagem natural em **consultas SQL estritamente Read-Only**, **visualizações interativas Plotly** e **simulações financeiras *what-if* com Pandas**, protegido por guardrails de segurança, cache distribuído, controle de orçamento por sessão e fallback automático de LLM.
 
@@ -103,3 +104,12 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 # Regenerar gráficos SVG, DEMO.md e docs/index.html a partir do backend real
 python3 scripts/generate_showcase.py
 ```
+
+---
+
+## Governança, Segurança & Licença
+
+- [**SECURITY.md**](SECURITY.md) — Política de segurança, isolamento SQL Read-Only e proteção de credenciais
+- [**CONTRIBUTING.md**](CONTRIBUTING.md) — Guia de contribuição e checklist de validação
+- [**LICENSE**](LICENSE) — Licença MIT
+
