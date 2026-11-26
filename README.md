@@ -9,10 +9,22 @@
 
 **Copiloto Executivo Bilíngue (PT / EN)** que transforma perguntas de negócio em linguagem natural em **consultas SQL estritamente Read-Only**, **visualizações interativas Plotly** e **simulações financeiras *what-if* com Pandas**, protegido por guardrails de segurança, cache distribuído, controle de orçamento por sessão e fallback automático de LLM.
 
-> 🔍 **Demonstração Interativa & Evidências Reais:**
-> - 🌐 **[Interactive Portfolio Showcase (GitHub Pages)](docs/index.html)** — Painel interativo bilíngue gerado a partir de saídas reais do backend.
-> - 📄 **[Live Execution Proof (`docs/DEMO.md`)](docs/DEMO.md)** — Respostas JSON reais, SQL validado, projeções e bloqueios de segurança.
-> - 📐 **[Architecture Decision Records (`docs/adr/`)](docs/adr)** — Decisões de engenharia e trade-offs documentados.
+> 🔗 **Repositório:** [github.com/JCmamoa/Plaintext](https://github.com/JCmamoa/Plaintext)
+> 🌐 **Showcase Interativo (GitHub Pages):** [jcmamoa.github.io/Plaintext](https://jcmamoa.github.io/Plaintext/) *(ative Pages em `main` / `/docs`)*
+
+---
+
+## Sumário da Documentação
+
+| Documento | Conteúdo |
+| :--- | :--- |
+| [**ARCHITECTURE.md**](docs/ARCHITECTURE.md) | Diagramas das 4 camadas, sequência ponta a ponta e mapa completo de módulos |
+| [**API.md**](docs/API.md) | Especificação REST (`/health`, `/filters`, `/chat`, `/session/{id}/cost`), `curl` e códigos HTTP |
+| [**DATABASE.md**](docs/DATABASE.md) | Diagrama ER, dataset de 2026, role `analytics_readonly` e política do validador SQL |
+| [**DEPLOYMENT.md**](docs/DEPLOYMENT.md) | Guias para GitHub Pages, Streamlit Cloud, Docker Compose e tabela de `.env` |
+| [**DEMO.md**](docs/DEMO.md) | Evidências reais de execução (SQL gerado, respostas JSON, cache hit, fallback e bloqueio SQL) |
+| [**docs/index.html**](docs/index.html) | Painel bilíngue interativo estático gerado a partir de saídas reais do backend |
+| [**docs/adr/**](docs/adr) | *Architecture Decision Records* (ADRs 001, 002 e 003) |
 
 ---
 
@@ -48,22 +60,13 @@ flowchart LR
 
 ---
 
-## Como Tornar Visível Online para Recrutadores (Deploy Gratuito)
-
-1. **GitHub Pages (Showcase Interativo — 30 segundos):**
-   - No repositório GitHub, acesse **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`**.
-   - O arquivo [`docs/index.html`](docs/index.html) publica automaticamente o painel bilíngue interativo com dados reais gerados por [`scripts/generate_showcase.py`](scripts/generate_showcase.py).
-2. **Streamlit Community Cloud (App Interativo ao Vivo — 1 clique):**
-   - Conecte o repositório em [share.streamlit.io](https://share.streamlit.io) apontando para **`frontend/app.py`** (usa [`requirements.txt`](requirements.txt) da raiz).
-   - Como o frontend possui **Modo Demo Integrado** automático (`STANDALONE_MODE=auto`), ele executa o `BackendAPIHandler` e o SQLite read-only diretamente no app caso não exista uma API externa configurada.
-
----
-
 ## Como Rodar Localmente
 
-### Opção 1: Docker Compose (Stack Completa: PostgreSQL + Redis + FastAPI + Streamlit)
+### Opção 1: Docker Compose (PostgreSQL + Redis + FastAPI + Streamlit)
 
 ```bash
+git clone https://github.com/JCmamoa/Plaintext.git
+cd Plaintext
 cp .env.example .env
 docker compose up --build -d
 ```
@@ -71,8 +74,6 @@ docker compose up --build -d
 - **Streamlit UI:** [http://localhost:8501](http://localhost:8501)
 - **FastAPI Docs (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
 - **Health Check:** [http://localhost:8000/health](http://localhost:8000/health)
-
-> Por padrão, `PRIMARY_LLM_PROVIDER=mock` funciona sem API keys externas. Para usar um modelo real, defina `PRIMARY_LLM_PROVIDER=openai` (ou `anthropic`) e `PRIMARY_LLM_API_KEY` no `.env`.
 
 ### Opção 2: Python Local (Sem Docker)
 
@@ -102,14 +103,3 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 # Regenerar gráficos SVG, DEMO.md e docs/index.html a partir do backend real
 python3 scripts/generate_showcase.py
 ```
-
----
-
-## Endpoints da API REST
-
-| Método | Rota | Descrição |
-| :--- | :--- | :--- |
-| `GET` | `/health` | Status da API, banco de dados, cache e provedores LLM |
-| `GET` | `/api/v1/filters` | Regiões, categorias, segmentos e períodos disponíveis |
-| `POST` | `/api/v1/chat` | Pipeline completo (validação, idioma, intenção, cache, LLM, SQL/simulação, custo) |
-| `GET` | `/api/v1/session/{session_id}/cost` | Tokens consumidos, gasto acumulado (USD) e saldo restante da sessão |
