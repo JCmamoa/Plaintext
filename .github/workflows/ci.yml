@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-stdlib-and-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bytecode compile check
+        run: python -m compileall -q backend frontend db tests scripts
+
+      - name: Run full unittest suite (zero external dependencies)
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+  test-full-stack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install backend & frontend dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run pytest suite (with FastAPI, Pydantic, and Pandas)
+        run: pytest tests -v
+
+      - name: Verify showcase generator produces up-to-date artifacts
+        run: python scripts/generate_showcase.py --check
+
+      - name: Validate docker-compose configuration
+        run: docker compose config -q

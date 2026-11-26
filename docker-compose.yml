@@ -1,0 +1,95 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gestor-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gestor_analytics}
+      POSTGRES_USER: ${POSTGRES_USER:-gestor_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gestor_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gestor_user} -d ${POSTGRES_DB:-gestor_analytics}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  redis:
+    image: redis:7-alpine
+    container_name: gestor-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: gestor-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: ${APP_NAME:-Gestor AI Analytics}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://gestor_user:gestor_password@postgres:5432/gestor_analytics}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      DB_QUERY_TIMEOUT_MS: ${DB_QUERY_TIMEOUT_MS:-5000}
+      DB_MAX_ROWS: ${DB_MAX_ROWS:-500}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
+      RATE_LIMIT_REQUESTS: ${RATE_LIMIT_REQUESTS:-30}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
+      SESSION_BUDGET_USD: ${SESSION_BUDGET_USD:-0.50}
+      MAX_QUERY_LENGTH: ${MAX_QUERY_LENGTH:-1000}
+      PRIMARY_LLM_PROVIDER: ${PRIMARY_LLM_PROVIDER:-mock}
+      PRIMARY_LLM_MODEL: ${PRIMARY_LLM_MODEL:-gpt-4o-mini}
+      PRIMARY_LLM_API_KEY: ${PRIMARY_LLM_API_KEY:-}
+      PRIMARY_LLM_BASE_URL: ${PRIMARY_LLM_BASE_URL:-https://api.openai.com/v1}
+      FALLBACK_LLM_PROVIDER: ${FALLBACK_LLM_PROVIDER:-mock}
+      FALLBACK_LLM_MODEL: ${FALLBACK_LLM_MODEL:-gpt-4o-mini-fallback}
+      FALLBACK_LLM_API_KEY: ${FALLBACK_LLM_API_KEY:-}
+      FALLBACK_LLM_BASE_URL: ${FALLBACK_LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-15.0}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: gestor-frontend
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: ${FRONTEND_API_URL:-http://backend:8000}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
