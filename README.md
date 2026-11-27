@@ -15,6 +15,28 @@
 
 ---
 
+## About
+
+**Gestor AI Analytics** is a bilingual (**PT / EN**) executive analytics copilot designed for production safety, observability, and cost control. It translates natural-language questions into validated read-only SQL queries, dynamic Plotly visualizations, and multi-month Pandas what-if simulations.
+
+- **Website:** `https://jcmamoa.github.io/Plaintext/`
+- **Topics:** `python`, `fastapi`, `streamlit`, `plotly`, `postgresql`, `redis`, `pandas`, `llm`, `analytics`, `sql-security`, `docker`
+
+## Description
+
+The platform separates user interaction, API orchestration, LLM planning, and read-only data execution into 4 decoupled layers:
+1. **Frontend (`frontend/app.py`):** Bilingual Streamlit + Plotly chat interface with quick filters, session cost tracking, API health indicators, and automatic embedded demo fallback.
+2. **Backend / Orchestrator (`backend/`):** FastAPI REST service enforcing input validation, sliding-window rate limits (`HTTP 429`), session USD budget caps (`HTTP 402`), deterministic SHA-256 Redis/in-memory caching, retry + fallback resilience, and structured JSON logging.
+3. **AI Layer (`backend/ai/`):** Primary and fallback LLM providers (`OpenAI-compatible`, `Anthropic`, and zero-key `LocalMockLLMProvider`) producing strictly validated `StructuredAIPlan` outputs.
+4. **Data & Simulation (`backend/data/`, `db/`):** Strict read-only SQL validator (`SELECT` / `WITH` allowlist), PostgreSQL (`analytics_readonly`) + SQLite (`?mode=ro`) executor, and Pandas what-if simulation engine.
+
+## Releases
+
+- **Current Release:** [`v1.0.0`](CHANGELOG.md) (2026-11-26) — Full 4-layer platform, standalone Streamlit mode, interactive HTML showcase, complete documentation (`ARCHITECTURE.md`, `API.md`, `DATABASE.md`, `DEPLOYMENT.md`, ADRs `001..003`), and `55/55` passing tests.
+- **Release Notes:** See [`CHANGELOG.md`](CHANGELOG.md).
+
+---
+
 ## Sumário da Documentação
 
 | Documento | Conteúdo |
